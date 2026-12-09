@@ -55,13 +55,19 @@ class PerspectiveSprite extends FlxSprite implements IPerspectiveSprite
 	
 	override public function drawComplex(camera:FlxCamera)
 	{
-		shader.data.centerOffset.value = [
-			FlxG.width / 2 - originZ.x - x,
-			FlxG.height / 2 - originZ.y - y,
-			originZ.z / gameDepth
-		]; // it's better to do this in drawComplex than overriding a bunch of functions
-		shader.data.groupOffset.value = [FlxG.width / 2 - groupOrigin.x, FlxG.height / 2 - groupOrigin.y];
-		shader.data.groupAngle.value = [groupAngles.x, groupAngles.y];
+		var co = shader.data.centerOffset.value;
+		co[0] = FlxG.width / 2 - originZ.x - x;
+		co[1] = FlxG.height / 2 - originZ.y - y;
+		co[2] = originZ.z / gameDepth;
+		if (useGroupAngle)
+		{
+			var go = shader.data.groupOffset.value;
+			go[0] = FlxG.width / 2 - groupOrigin.x;
+			go[1] = FlxG.height / 2 - groupOrigin.y;
+			var ga = shader.data.groupAngle.value;
+			ga[0] = groupAngles.x;
+			ga[1] = groupAngles.y;
+		}
 		super.drawComplex(camera);
 	}
 	
@@ -77,49 +83,52 @@ class PerspectiveSprite extends FlxSprite implements IPerspectiveSprite
 	
 	public function set_z(z:Float):Float
 	{
-		this.shader.data.zCoord.value = [(z + groupZ) / gameDepth + 1];
+		this.shader.data.zCoord.value[0] = (z + groupZ) / gameDepth + 1;
 		return this.z = z;
 	}
 	
 	public function set_groupZ(z:Float):Float
 	{
-		this.shader.data.zCoord.value = [(this.z + z) / gameDepth + 1];
+		this.shader.data.zCoord.value[0] = (this.z + z) / gameDepth + 1;
 		return this.groupZ = z;
 	}
 	
 	public function set_fov(fov:Float):Float
 	{
-		this.shader.data.fov.value = [fov * Math.PI / 180];
+		this.shader.data.fov.value[0] = fov * Math.PI / 180;
 		return this.fov = fov;
 	}
 	
 	public function set_angleX(angleX:Float):Float
 	{
-		this.shader.data.angleX.value = [angleX * Math.PI / 180];
+		this.shader.data.angleX.value[0] = angleX * Math.PI / 180;
 		return this.angleX = angleX;
 	}
 	
 	public function set_angleY(angleY:Float):Float
 	{
-		this.shader.data.angleY.value = [angleY * Math.PI / 180];
+		this.shader.data.angleY.value[0] = angleY * Math.PI / 180;
 		return this.angleY = angleY;
 	}
 	
 	public function set_useGroupAngle(v:Bool):Bool
 	{
-		shader.data.groupedAngle.value = [v];
+		shader.data.groupedAngle.value[0] = v;
 		return this.useGroupAngle = v;
 	}
 	
 	public function set_useDepthColor(useDepthColor:Bool):Bool
 	{
-		this.shader.data.useDepthColor.value = [useDepthColor];
+		this.shader.data.useDepthColor.value[0] = useDepthColor;
 		return this.useDepthColor = useDepthColor;
 	}
 	
 	public function set_depthColor(depthColor:FlxColor):FlxColor
 	{
-		this.shader.data.depthColor.value = [depthColor.redFloat, depthColor.greenFloat, depthColor.blueFloat];
+		var dc = this.shader.data.depthColor.value;
+		dc[0] = depthColor.redFloat;
+		dc[1] = depthColor.greenFloat;
+		dc[2] = depthColor.blueFloat;
 		return this.depthColor = depthColor;
 	}
 }
